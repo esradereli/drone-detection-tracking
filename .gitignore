@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# IDE / macOS
+.idea/
+.DS_Store
+
+# Large or generated files
+datasets/
+runs/
+videos/
+*.zip
+bus.jpg
+
+# Model weights: ignore all except the fine-tuned model
+*.pt
+!weights/best.pt
