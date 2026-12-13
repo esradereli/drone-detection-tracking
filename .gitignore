@@ -17,3 +17,4 @@ bus.jpg
 # Model weights: ignore all except the fine-tuned model
 *.pt
 !weights/best.pt
+violations/

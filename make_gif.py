@@ -1,9 +1,9 @@
 import cv2
 from PIL import Image  # Pillow, ultralytics ile birlikte zaten kuruldu
 
-VIDEO = "videos/drone_tracked.mp4"
-OUTPUT = "assets/demo.gif"
-START_SEC = 5        # videonun kaçıncı saniyesinden başlansın
+VIDEO = "videos/drone_static_zone.mp4"
+OUTPUT = "assets/zone_demo.gif"
+START_SEC = 12       # videonun kaçıncı saniyesinden başlansın
 DURATION_SEC = 5     # 6 → 5
 GIF_FPS = 8          # 10 → 8
 WIDTH = 640          # 960 → 640        # GIF genişliği (piksel)

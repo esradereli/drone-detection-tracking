@@ -3,7 +3,7 @@ from collections import defaultdict
 import cv2
 from ultralytics import YOLO
 
-MODEL = "runs/detect/visdrone_s640/weights/best.pt"
+MODEL = "runs/detect/visdrone_s1024/weights/best.pt"
 VIDEO = "videos/drone.mp4"
 OUTPUT = "videos/drone_tracked.mp4"
 CONF = 0.4         # güven eşiği: bunun altındaki tespitler atılır
@@ -40,6 +40,7 @@ while True:
         persist=True,
         tracker="bytetrack.yaml",
         conf=CONF,
+        imgsz=1024,
         device="mps",
         verbose=False,
     )
