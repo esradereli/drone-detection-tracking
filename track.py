@@ -6,8 +6,8 @@ from ultralytics import YOLO
 MODEL = "runs/detect/visdrone_s1024/weights/best.pt"
 VIDEO = "videos/drone.mp4"
 OUTPUT = "videos/drone_tracked.mp4"
-CONF = 0.4         # güven eşiği: bunun altındaki tespitler atılır
-MIN_FRAMES = 15    # bir nesne en az bu kadar karede görülmeli (30 fps'de 0.5 sn)
+CONF = 0.4
+MIN_FRAMES = 15
 
 model = YOLO(MODEL)
 
@@ -17,12 +17,11 @@ height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 fps = cap.get(cv2.CAP_PROP_FPS)
 writer = cv2.VideoWriter(OUTPUT, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
 
-track_frames = defaultdict(int)  # ID -> kaç karede görüldü
-track_class = {}                 # ID -> sınıf adı
+track_frames = defaultdict(int)
+track_class = {}
 
 
 def get_counts():
-    """Yalnızca yeterince uzun takip edilen ID'leri sınıflarına göre say."""
     counts = defaultdict(int)
     for track_id, n_frames in track_frames.items():
         if n_frames >= MIN_FRAMES:

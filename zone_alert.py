@@ -17,12 +17,12 @@ SNAP_DIR = "violations/snapshots"
 CONF = 0.4
 MIN_FRAMES_IN_ZONE = 10
 ALERT_CLASSES = {"pedestrian", "people", "car", "van", "truck", "bus", "motor"}
-MATCH_SCALE = 0.5  # kamera hareketi hesabı yarı boyutta yapılır (hız için)
+MATCH_SCALE = 0.5
 
 RED, GREEN, YELLOW, WHITE = (0, 0, 255), (0, 200, 0), (0, 255, 255), (255, 255, 255)
 
 with open(ZONE_FILE) as f:
-    zone_ref = np.array(json.load(f), dtype=np.float32)  # ilk karede çizilen bölge
+    zone_ref = np.array(json.load(f), dtype=np.float32)
 
 os.makedirs(SNAP_DIR, exist_ok=True)
 model = YOLO(MODEL)
@@ -33,10 +33,9 @@ height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 fps = cap.get(cv2.CAP_PROP_FPS)
 writer = cv2.VideoWriter(OUTPUT, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
 
-# Kamera hareketi telafisi
-prev_gray = None      # bir önceki kare (gri, küçük)
-prev_pts = None       # bir önceki karedeki köşe noktaları
-H_total = np.eye(3)   # ilk kareden şimdiki kareye toplam dönüşüm
+prev_gray = None
+prev_pts = None
+H_total = np.eye(3)
 lost_frames = 0
 
 streak = defaultdict(int)
@@ -51,7 +50,6 @@ def small_gray(frame):
 
 
 def find_points(gray, boxes):
-    """Sabit zemindeki köşe noktalarını bul; araç ve insan kutularını hariç tut."""
     mask = np.full(gray.shape, 255, dtype=np.uint8)
     for x1, y1, x2, y2 in boxes:
         cv2.rectangle(mask, (int(x1 * MATCH_SCALE), int(y1 * MATCH_SCALE)),
@@ -61,11 +59,10 @@ def find_points(gray, boxes):
 
 
 def step_homography(prev_gray, gray, prev_pts):
-    """Bir önceki kareden bu kareye olan küçük kamera hareketi; başarısızsa None."""
     if prev_pts is None or len(prev_pts) < 15:
         return None
     next_pts, status, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, prev_pts, None)
-    good = status.reshape(-1) == 1          # takip edilebilen noktalar
+    good = status.reshape(-1) == 1
     if good.sum() < 15:
         return None
     H, inliers = cv2.findHomography(prev_pts[good], next_pts[good], cv2.RANSAC, 3.0)
@@ -75,7 +72,6 @@ def step_homography(prev_gray, gray, prev_pts):
 
 
 def current_zone(H):
-    """İlk karedeki bölgeyi şimdiki kareye taşı."""
     pts = (zone_ref * MATCH_SCALE).reshape(-1, 1, 2)
     warped = cv2.perspectiveTransform(pts, H) / MATCH_SCALE
     return warped.reshape(-1, 2).astype(np.int32)
@@ -96,19 +92,17 @@ while True:
     r = results[0]
     all_boxes = r.boxes.xyxy.int().tolist()
 
-    # --- Kamera hareketi: önceki kareyle karşılaştır, toplam dönüşümü güncelle ---
     gray = small_gray(frame)
     if prev_gray is not None:
         H_step = step_homography(prev_gray, gray, prev_pts)
         if H_step is None:
-            lost_frames += 1                 # bu karede hareket hesaplanamadı
+            lost_frames += 1
         else:
-            H_total = H_step @ H_total       # küçük adımı toplama ekle
+            H_total = H_step @ H_total
     zone = current_zone(H_total)
     prev_gray = gray
-    prev_pts = find_points(gray, all_boxes)  # sonraki kare için yeni noktalar
+    prev_pts = find_points(gray, all_boxes)
 
-    # --- İhlal kontrolü ---
     objects = []
     new_violations = []
 
@@ -146,7 +140,6 @@ while True:
 
     active = sum(1 for o in objects if o[4])
 
-    # --- Çizim ---
     zone_color = RED if active else GREEN
     overlay = frame.copy()
     cv2.fillPoly(overlay, [zone], zone_color)
